@@ -157,7 +157,7 @@ async function sinInternet(){
   } catch(e) { falla = true; }
   bajando = false; estado();
 }
-const txtEstado = () => !faltan && !falla ? "Textos e mapas salvos neste aparelho: abrem sem internet." : bajando ? `Salvando os mapas para abrir sem internet. Faltam ${faltan}.` : "Alguns mapas ainda não foram salvos. Abra o app com internet para terminar.";
+const txtEstado = () => !faltan && !falla ? "Textos e mapas salvos neste aparelho: abrem sem internet." : bajando ? `Salvando os mapas para abrir sem internet. ${faltan === 1 ? "Falta" : "Faltam"} ${faltan}.` : "Alguns mapas ainda não foram salvos. Abra o app com internet para terminar.";
 const estado = () => { const e = $("#estado"); if(e) e.textContent = txtEstado(); };
 
 /* ---- telas ---- */
@@ -182,11 +182,11 @@ const V = {
   },
   mapas(){ return ["Mapas", `<div class="pila">${conMapas().map(id => `<section><h2>${PR[id].t}</h2>${rejilla(id)}</section>`).join("")}</div>`]; },
   pdf(){ return ["PDF", `<div class="pila"><section class="grande"><h2>Baixar em PDF</h2><p class="nota1">Para imprimir ou salvar no computador. Na primeira vez, precisa de internet.</p><ul class="lista">${orden.map(pdf).join("")}</ul><div id="dice" aria-live="polite"></div></section></div>`]; },
-  instalar(){ return ["Instalar", `<div class="pila"><section class="texto">${IOS ? `<h3>No iPhone ou iPad</h3><ol><li>Se você abriu pelo e-mail ou pelo Instagram, abra primeiro no <b>Safari</b>.</li><li>Sem sair desta tela, toque em <b>Compartilhar</b> e depois em <b>Adicionar à Tela de Início</b>.</li><li>Abra pelo ícone novo. Se ele pedir o link, copie o link aqui embaixo e cole lá.</li></ol>` : `<h3>No Android</h3><ol><li>Abra no <b>Chrome</b>.</li><li>Toque nos três pontinhos e em <b>Adicionar à tela inicial</b> ou <b>Instalar app</b>.</li></ol>`}<button class="boton" id="copiar">Copiar meu link</button><div id="dice" aria-live="polite"></div></section></div>`]; },
+  instalar(){ return ["Instalar", `<div class="pila"><section class="texto">${IOS ? `<h3>No iPhone ou iPad</h3><ol><li>Se você abriu pelo e-mail ou pelo Instagram, abra primeiro no <b>Safari</b>.</li><li>Sem sair desta tela, toque em <b>Compartilhar</b> (se não aparecer, abra antes o menu da página, ao lado do endereço). Depois toque em <b>Adicionar à Tela de Início</b>, deixe ligado <b>Abrir como App da Web</b> e toque em <b>Adicionar</b>.</li><li>Abra pelo ícone novo. Se o app pedir o link, volte a esta página, toque em <b>Copiar meu link</b> e cole lá.</li></ol>` : `<h3>No Android</h3><ol><li>Abra no <b>Chrome</b>.</li><li>Toque nos três pontinhos e depois em <b>Instalar e criar atalho</b> ou <b>Adicionar à tela inicial</b>. Em seguida, toque em <b>Instalar</b>.</li></ol>`}<button class="boton" id="copiar">Copiar meu link</button><div id="dice" aria-live="polite"></div></section></div>`]; },
   ajuda(){ return ["Ajuda", `<div class="pila"><section><h2>Usar em outro aparelho</h2><p class="nota1">Este link abre tudo o que você já tem aqui. Mande para o seu próprio WhatsApp ou e-mail e abra no outro celular ou no computador.</p><button class="boton" id="copiar">Copiar meu link</button><div id="dice2" aria-live="polite"></div><p class="nota1">Quem tiver esse link também abre o seu material. Guarde só para você.</p></section>
-    <section><h2>Falta algum material?</h2><p class="nota1">Cada compra tem o seu link. Abra os links do e-mail um por um, ou cole aqui.</p>${pegar}</section>
-    <section><h2>Tela do celular</h2><a class="boton suave" href="#instalar">Ver como instalar</a></section>
-    <section class="texto"><h2>Trocou de celular ou limpou o navegador?</h2><p>Abra de novo o link do e-mail da compra. Ele continua valendo.</p><h2>Precisa de ajuda?</h2><p>Escreva para ${correo} com o e-mail que você usou na compra.</p><p class="legal">Material de referência para médicos-veterinários e estudantes avançados. Complementa a avaliação clínica do profissional; não a substitui.</p></section></div>`]; },
+    <section><h2>Falta algum material?</h2><p class="nota1">Cada compra tem um link próprio. Abra um por um os links que você recebeu por e-mail ou cole cada um aqui.</p>${pegar}</section>
+    <section><h2>Instalar no celular</h2><a class="boton suave" href="#instalar">Ver como instalar</a></section>
+    <section class="texto"><h2>Trocou de celular ou limpou o navegador?</h2><p>Abra de novo o link do e-mail da compra. Ele continua valendo.</p><h2>Precisa de ajuda?</h2><p>Escreva para ${correo} com o e-mail que você usou na compra.</p><p class="legal">Material de referência para médicos-veterinários e estudantes dos últimos períodos. Complementa a avaliação clínica do profissional; não a substitui.</p></section></div>`]; },
   buscar(){ return ["Buscar", `<div class="pila"><input type="search" id="q" autocomplete="off" aria-label="Buscar nos seus materiais" placeholder="Ex.: nistagmo, bexiga, dor profunda"><div id="res" aria-live="polite"><p class="nota1">Busca nos textos e nos títulos dos mapas que você tem.</p></div></div>`]; },
   vazio(){ return ["Meus materiais", `<div class="pila">${mensaje}<section class="grande"><h2>Abra pelo link da sua compra</h2><p class="nota1">Ele está no e-mail que você recebeu depois do pagamento. Não precisa de senha.</p></section><section>${pegar}</section><p class="nota1">Não encontrou o e-mail? Veja na caixa de spam ou escreva para ${correo}.</p></div>`]; }
 };
@@ -228,7 +228,7 @@ const avisoError = e => e === "red" ? `<p class="aviso mal">Sem conexão. Conect
 async function entra(texto, cartel){
   const l = [...new Set([...enTexto(texto), ...(cartel ? [] : mem.lee("pendentes", []))])]; if(!l.length) return {nuevos: [], error: "link", nada: true};
   const r = await compra(l), n = r.nuevos.map(c => Object.values(PR).find(p => p.cod === c).t);
-  mensaje = (n.length ? `<p class="aviso"><b>Pronto.</b> ${n.length === 1 ? "Este material já está no seu aparelho:" : "Estes materiais já estão no seu aparelho:"} ${n.join(", ")}.</p>` : "") + (r.error ? avisoError(r.error) : "");
+  mensaje = (n.length ? `<p class="aviso"><b>Pronto.</b> ${n.length === 1 ? "Este material já está liberado:" : "Estes materiais já estão liberados:"} ${n.join(", ")}.</p>` : "") + (r.error ? avisoError(r.error) : "");
   if(n.length) sinInternet(); return r;
 }
 history.scrollRestoration = "manual";

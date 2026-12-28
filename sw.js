@@ -1,5 +1,5 @@
 // Guarda solo la app (el "envase"). Lo comprado lo guarda la propia página, cifrado, en el depósito "mv-dados".
-const V = "mv-app-7aeb2be474", BASE = ["./", "index.html", "manifest.webmanifest", "icono-192.png", "fuentes/Nunito.woff", "fuentes/Inter.woff"];
+const V = "mv-app-6688d99284", BASE = ["./", "index.html", "manifest.webmanifest", "icono-192.png", "fuentes/Nunito.woff", "fuentes/Inter.woff"];
 self.addEventListener("install", e => e.waitUntil(caches.open(V).then(c => c.addAll(BASE)).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("mv-app-") && k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", e => {
